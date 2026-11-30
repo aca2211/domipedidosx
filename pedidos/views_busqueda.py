@@ -1,11 +1,11 @@
 """Búsqueda de pedidos y clientes con filtros para el administrador (HU33)."""
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.shortcuts import render
 from django.utils.dateparse import parse_date
 
-from menu.models import Sede
+from menu.models import Sede, SedeProduct
 
 from .models import Pedido
 from .permissions import rol_requerido
@@ -92,4 +92,35 @@ def buscar_clientes(request):
     pagina, qs = _paginar(request, clientes)
     return render(request, 'pedidos/admin/buscar_clientes.html', {
         'pagina': pagina, 'qs': qs, 'q': q, 'activo': activo,
+    })
+
+
+# ---------------------------------------------------------------------------
+# HU46: alertas administrativas de capacidad y stock bajo en todas las sedes
+# ---------------------------------------------------------------------------
+
+from .capacidad import estado_capacidad
+
+
+@rol_requerido('admin')
+def alertas_admin(request):
+    """Panel de alertas para el administrador: sedes cerca del límite y stock bajo (HU46)."""
+    sedes = Sede.objects.filter(is_active=True).order_by('name')
+
+    alertas_capacidad = []
+    for sede in sedes:
+        estado = estado_capacidad(sede)
+        if estado and (estado.lleno or estado.cerca_del_limite):
+            alertas_capacidad.append({'sede': sede, 'estado': estado})
+
+    alertas_stock = (
+        SedeProduct.objects
+        .filter(stock__isnull=False, stock__lte=F('stock_minimo'), sede__is_active=True)
+        .select_related('product', 'sede')
+        .order_by('stock', 'sede__name', 'product__name')
+    )
+
+    return render(request, 'pedidos/admin/alertas.html', {
+        'alertas_capacidad': alertas_capacidad,
+        'alertas_stock': alertas_stock,
     })
