@@ -28,6 +28,10 @@ class Pedido(models.Model):
     tipo_entrega = models.CharField(choices=TIPOS_ENTREGA, default='domicilio', max_length=20)
     metodo_pago = models.CharField(choices=METODOS_PAGO, max_length=20)
     observaciones = models.TextField(blank=True)
+    promocion = models.ForeignKey(
+        'menu.Promocion', null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='pedidos', verbose_name='promoción aplicada',
+    )
     subtotal = models.DecimalField(max_digits=12, decimal_places=2)
     costo_domicilio = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2)

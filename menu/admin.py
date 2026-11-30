@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Sede, Category, Product, ProductOption, SedeProduct, Feriado, ParametrosGlobales, TopeCapacidad, ZonaCobertura
+from .models import Sede, Category, Product, ProductOption, SedeProduct, Feriado, ParametrosGlobales, TopeCapacidad, ZonaCobertura, Promocion
 
 
 def es_operador(user):
@@ -294,3 +294,16 @@ class ZonaCoberturaAdmin(admin.ModelAdmin):
     list_editable = ('is_active',)
     search_fields = ('nombre', 'barrios')
     ordering      = ('sede', 'nombre')
+
+
+@admin.register(Promocion)
+class PromocionAdmin(admin.ModelAdmin):
+    """Promociones y combos con vigencia y cupo diario (HU36). Solo el administrador."""
+    list_display  = ('nombre', 'tipo', 'vigente_desde', 'vigente_hasta', 'cupo_diario', 'is_active')
+    list_filter   = ('tipo', 'is_active', 'sedes')
+    list_editable = ('is_active',)
+    filter_horizontal = ('productos', 'sedes')
+    fieldsets = (
+        (None, {'fields': ('nombre', 'descripcion', 'tipo', 'descuento_pct', 'precio_fijo', 'is_active')}),
+        ('Restricciones', {'fields': ('productos', 'sedes', 'vigente_desde', 'vigente_hasta', 'cupo_diario')}),
+    )

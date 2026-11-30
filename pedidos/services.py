@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
-from menu.models import Feriado, SedeProduct, StockInsuficiente
+from menu.models import Feriado, Promocion, SedeProduct, StockInsuficiente
 
 from .estimacion import calcular_tiempo_estimado
 from .capacidad import verificar_cupo
@@ -113,6 +113,15 @@ def crear_pedido(carrito: Carrito, cliente, metodo_pago, direccion=None,
         producto_ids = [l['producto'].pk for l in resumen['lineas']]
         verificar_cupo(sede, producto_ids)  # HU26 + HU27: rechaza si llena, sugiere alternativas
 
+        # HU36: buscar y aplicar la primera promoción vigente que aplique al carrito
+        producto_ids_promo = [l['producto'].pk for l in resumen['lineas']]
+        promocion = None
+        for promo in Promocion.objects.filter(is_active=True).prefetch_related('productos', 'sedes'):
+            if promo.aplica_a(sede, producto_ids_promo):
+                promocion = promo
+                break
+        total_final = promocion.calcular_total(resumen['subtotal']) if promocion else resumen['total']
+
         tiempo_estimado = calcular_tiempo_estimado(
             sede,
             resumen['lineas'],
@@ -129,7 +138,8 @@ def crear_pedido(carrito: Carrito, cliente, metodo_pago, direccion=None,
             observaciones=observaciones,
             subtotal=resumen['subtotal'],
             costo_domicilio=costo_domicilio,
-            total=resumen['subtotal'] + costo_domicilio,
+            total=total_final + costo_domicilio,
+            promocion=promocion,
             tiempo_estimado=tiempo_estimado,
             estado='recibido',
         )
