@@ -17,7 +17,9 @@ CAMPOS_PERSONA = ('first_name', 'last_name', 'username', 'email', 'phone')
 
 
 def _fecha(valor):
-    """Una fecha AAAA-MM-DD válida o None (un valor inventado se ignora)."""
+    """Una fecha AAAA-MM-DD válida o None (un valor inventado o ausente se ignora)."""
+    if not valor:
+        return None
     try:
         return parse_date(valor)
     except ValueError:
