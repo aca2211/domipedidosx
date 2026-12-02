@@ -2,6 +2,7 @@ from django.core.validators import URLValidator
 import re
 import unicodedata
 from datetime import time
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -395,3 +396,117 @@ class ZonaCobertura(models.Model):
             if largo > mejor_largo:
                 mejor, mejor_largo = zona, largo
         return mejor
+
+
+# ---------------------------------------------------------------------------
+# HU36: Promociones y combos con vigencia y cupo diario
+# ---------------------------------------------------------------------------
+
+class Promocion(models.Model):
+    """Promoción o combo que el administrador puede crear (HU36).
+
+    - `descuento_pct` y `precio_fijo` son mutuamente excluyentes; se valida en clean().
+    - `cupo_diario` limita cuántas veces se puede usar la promoción en un día.
+      None significa sin límite.
+    - `vigente_desde` / `vigente_hasta` definen el período de validez.
+      None en alguno de los extremos significa abierto en ese lado.
+    """
+    TIPO_CHOICES = [('descuento', 'Descuento %'), ('precio_fijo', 'Precio fijo')]
+
+    nombre = models.CharField('nombre', max_length=120)
+    descripcion = models.TextField('descripción', blank=True)
+    tipo = models.CharField('tipo', max_length=12, choices=TIPO_CHOICES)
+    descuento_pct = models.DecimalField(
+        'descuento (%)', max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0.01')), MaxValueValidator(Decimal('100'))],
+        help_text='Porcentaje de descuento sobre el subtotal. Solo si tipo = Descuento %.',
+    )
+    precio_fijo = models.DecimalField(
+        'precio fijo', max_digits=10, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0.01'))],
+        help_text='Precio final del pedido (reemplaza el subtotal). Solo si tipo = Precio fijo.',
+    )
+    productos = models.ManyToManyField(
+        Product, related_name='promociones', blank=True,
+        help_text='Productos que deben estar en el pedido para que aplique la promoción. '
+                  'Vacío = aplica a cualquier pedido.',
+    )
+    sedes = models.ManyToManyField(
+        Sede, related_name='promociones', blank=True,
+        help_text='Sedes donde aplica. Vacío = todas las sedes.',
+    )
+    vigente_desde = models.DateField('vigente desde', null=True, blank=True)
+    vigente_hasta = models.DateField('vigente hasta', null=True, blank=True)
+    cupo_diario = models.PositiveIntegerField(
+        'cupo diario', null=True, blank=True,
+        help_text='Máximo de usos por día. Vacío = sin límite.',
+    )
+    is_active = models.BooleanField('activa', default=True)
+
+    class Meta:
+        verbose_name = 'promoción'
+        verbose_name_plural = 'promociones'
+        ordering = ['-vigente_desde', 'nombre']
+
+    def __str__(self):
+        return self.nombre
+
+    def clean(self):
+        super().clean()
+        if self.tipo == 'descuento' and not self.descuento_pct:
+            raise ValidationError({'descuento_pct': 'Requerido cuando el tipo es Descuento %.'})
+        if self.tipo == 'precio_fijo' and not self.precio_fijo:
+            raise ValidationError({'precio_fijo': 'Requerido cuando el tipo es Precio fijo.'})
+        if self.tipo == 'descuento' and self.precio_fijo:
+            raise ValidationError({'precio_fijo': 'No puede tener precio fijo si el tipo es Descuento %.'})
+        if self.tipo == 'precio_fijo' and self.descuento_pct:
+            raise ValidationError({'descuento_pct': 'No puede tener descuento si el tipo es Precio fijo.'})
+        if self.vigente_desde and self.vigente_hasta and self.vigente_desde > self.vigente_hasta:
+            raise ValidationError({'vigente_hasta': 'La fecha de fin debe ser posterior a la de inicio.'})
+
+    def es_vigente(self, fecha=None):
+        """True si la promoción está activa y dentro del período de vigencia."""
+        from django.utils import timezone as tz
+        fecha = fecha or tz.localdate()
+        if not self.is_active:
+            return False
+        if self.vigente_desde and fecha < self.vigente_desde:
+            return False
+        if self.vigente_hasta and fecha > self.vigente_hasta:
+            return False
+        return True
+
+    def usos_hoy(self, fecha=None):
+        """Cuántas veces se usó esta promoción hoy."""
+        from django.utils import timezone as tz
+        from pedidos.models import Pedido
+        fecha = fecha or tz.localdate()
+        return Pedido.objects.filter(promocion=self, created_at__date=fecha).count()
+
+    def cupo_disponible(self, fecha=None):
+        """True si aún quedan usos disponibles para hoy."""
+        if self.cupo_diario is None:
+            return True
+        return self.usos_hoy(fecha) < self.cupo_diario
+
+    def aplica_a(self, sede, producto_ids, fecha=None):
+        """True si esta promoción aplica al carrito (sede, productos, vigencia y cupo)."""
+        if not self.es_vigente(fecha):
+            return False
+        if not self.cupo_disponible(fecha):
+            return False
+        sedes_ids = list(self.sedes.values_list('pk', flat=True))
+        if sedes_ids and sede.pk not in sedes_ids:
+            return False
+        prod_ids = list(self.productos.values_list('pk', flat=True))
+        if prod_ids and not set(prod_ids).issubset(set(producto_ids)):
+            return False
+        return True
+
+    def calcular_total(self, subtotal):
+        """Aplica el descuento o precio fijo al subtotal del pedido."""
+        from decimal import Decimal, ROUND_HALF_UP
+        if self.tipo == 'precio_fijo':
+            return self.precio_fijo
+        factor = (Decimal('100') - self.descuento_pct) / Decimal('100')
+        return (subtotal * factor).quantize(Decimal('1'), rounding=ROUND_HALF_UP)

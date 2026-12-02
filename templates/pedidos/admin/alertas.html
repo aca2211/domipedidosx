@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Alertas del sistema · DomiPedidosX{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <h2 class="fw-bold mb-1"><i class="bi bi-bell-fill me-2"></i>Alertas del sistema</h2>
+  <p class="text-muted">
+    <a href="{% url 'home' %}">Volver al panel</a>
+    · <a href="{% url 'buscar_pedidos' %}">Buscar pedidos</a>
+    · <a href="{% url 'buscar_clientes' %}">Buscar clientes</a>
+    · <a href="{% url 'admin_reportes_ventas' %}">Reportes de ventas</a>
+  </p>
+
+  {# ── Capacidad de la cocina ───────────────────────────────────────── #}
+  <h5 class="fw-semibold mt-3 mb-2"><i class="bi bi-speedometer me-1"></i>Capacidad de la cocina</h5>
+  {% if alertas_capacidad %}
+    {% for a in alertas_capacidad %}
+      {% if a.estado.lleno %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-2" role="alert">
+          <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+          <div>
+            <strong>{{ a.sede.name }} — Cocina al límite.</strong>
+            Tope de {{ a.estado.tope.max_pedidos }} pedidos alcanzado en la franja
+            {{ a.estado.tope.hora_inicio|time:"H:i" }}–{{ a.estado.tope.hora_fin|time:"H:i" }}.
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-2" role="alert">
+          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <div>
+            <strong>{{ a.sede.name }} — Cocina cerca del límite.</strong>
+            {{ a.estado.ocupados }} de {{ a.estado.tope.max_pedidos }} pedidos
+            ({{ a.estado.porcentaje }} %) en la franja
+            {{ a.estado.tope.hora_inicio|time:"H:i" }}–{{ a.estado.tope.hora_fin|time:"H:i" }};
+            quedan {{ a.estado.cupos }}.
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <p class="text-muted small"><i class="bi bi-check-circle me-1"></i>Todas las sedes están dentro del límite.</p>
+  {% endif %}
+
+  {# ── Stock bajo ───────────────────────────────────────────────────── #}
+  <h5 class="fw-semibold mt-4 mb-2"><i class="bi bi-box-seam me-1"></i>Stock bajo</h5>
+  {% if alertas_stock %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Sede</th>
+            <th>Producto</th>
+            <th class="text-end">Stock actual</th>
+            <th class="text-end">Stock mínimo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sp in alertas_stock %}
+            <tr class="{% if sp.stock == 0 %}table-danger{% else %}table-warning{% endif %}">
+              <td>{{ sp.sede.name }}</td>
+              <td>{{ sp.product.name }}</td>
+              <td class="text-end fw-bold">{{ sp.stock }}</td>
+              <td class="text-end text-muted">{{ sp.stock_minimo }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted small"><i class="bi bi-check-circle me-1"></i>Todos los productos están sobre el mínimo.</p>
+  {% endif %}
+</div>
+<script>
+  // Refresco automático cada 60 s para mantener las alertas actualizadas
+  setTimeout(function () { window.location.reload(); }, 60000);
+</script>
+{% endblock %}

@@ -28,10 +28,17 @@ class Pedido(models.Model):
     tipo_entrega = models.CharField(choices=TIPOS_ENTREGA, default='domicilio', max_length=20)
     metodo_pago = models.CharField(choices=METODOS_PAGO, max_length=20)
     observaciones = models.TextField(blank=True)
+    promocion = models.ForeignKey(
+        'menu.Promocion', null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='pedidos', verbose_name='promoción aplicada',
+    )
     subtotal = models.DecimalField(max_digits=12, decimal_places=2)
     costo_domicilio = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2)
     tiempo_estimado = models.PositiveIntegerField(null=True, blank=True, help_text='Minutos estimados de entrega (HU32)')
+    repartidor_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    repartidor_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    ubicacion_actualizada_en = models.DateTimeField(null=True, blank=True)
     estado = models.CharField(choices=ESTADOS, default='recibido', max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
