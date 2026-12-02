@@ -253,6 +253,10 @@ def asignar_repartidor(pedido_id, sede, repartidor_id):
             raise AsignacionError('Selecciona un repartidor activo válido.')
         if repartidor.sede_id and repartidor.sede_id != sede.id:
             raise AsignacionError('Ese repartidor pertenece a otra sede.')
+        if not repartidor.disponible:
+            raise AsignacionError(
+                f'{repartidor.get_full_name() or repartidor.username} está marcado como no disponible.'
+            )
 
         pedido.repartidor = repartidor
         pedido.estado = 'en_camino'
@@ -261,6 +265,18 @@ def asignar_repartidor(pedido_id, sede, repartidor_id):
         transaction.on_commit(lambda pk=pedido.pk: notificar_pedido(pk, 'asignado'))
         transaction.on_commit(lambda pk=pedido.pk: notificar_pedido(pk, 'estado'))
     return pedido
+
+
+def asignar_repartidor_automatico(pedido_id, sede):
+    """HU42: asigna al pedido el repartidor disponible que más conviene (el menos cargado hoy)."""
+    from .repartidores import repartidor_sugerido
+    sugerido = repartidor_sugerido(sede)
+    if sugerido is None:
+        raise AsignacionError(
+            'No hay repartidores disponibles ahora. Marca a alguno como disponible '
+            'o espera a que termine una entrega.'
+        )
+    return asignar_repartidor(pedido_id, sede, sugerido.pk)
 
 
 class EntregaError(Exception):
