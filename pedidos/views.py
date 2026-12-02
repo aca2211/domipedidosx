@@ -188,4 +188,15 @@ def mis_pedidos(request):
         .annotate(num_productos=Count('detalles'))
         .order_by('-created_at', '-id')
     )
-    return render(request, 'pedidos/mis_pedidos.html', {'pedidos': pedidos})
+    activos, historial = [], []
+    for pedido in pedidos:
+        grupo = historial if pedido.estado in ESTADOS_FINALES else activos
+        grupo.append(pedido)
+
+    return render(request, 'pedidos/mis_pedidos.html', {
+        'pedidos': pedidos,
+        'grupos_pedidos': (
+            {'titulo': 'Pedidos activos', 'pedidos': activos, 'activos': True},
+            {'titulo': 'Historial', 'pedidos': historial, 'activos': False},
+        ),
+    })
