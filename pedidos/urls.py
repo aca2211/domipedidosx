@@ -6,6 +6,7 @@ from . import views, views_cocina, views_operador, views_repartidor, views_repet
 from .views_historial_sede import historial_sede
 from .views_busqueda import buscar_clientes, buscar_pedidos, alertas_admin
 from .views_reportes import reportes_ventas
+from .views_dashboard import dashboard_admin
 
 urlpatterns = [
     path('carrito/', views.ver_carrito, name='carrito_ver'),
@@ -30,6 +31,7 @@ urlpatterns = [
     path('gestion/clientes/', buscar_clientes, name='buscar_clientes'),
     path('gestion/alertas/', alertas_admin, name='admin_alertas'),
     path('gestion/reportes/', reportes_ventas, name='admin_reportes_ventas'),
+    path('gestion/dashboard/', dashboard_admin, name='admin_dashboard'),
     path('operador/pedido/nuevo/', views_operador.elegir_cliente, name='operador_elegir_cliente'),
     path('operador/pedido/cliente/', views_operador.seleccionar_cliente, name='operador_seleccionar_cliente'),
     path('operador/pedido/armar/', views_operador.armar_pedido, name='operador_armar_pedido'),

@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · DomiPedidosX{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow me-2"></i>Dashboard</h2>
+  <p class="text-muted">
+    <a href="{% url 'home' %}">Volver al panel</a>
+    · <a href="{% url 'admin_reportes_ventas' %}">Reportes de ventas</a>
+    · <a href="{% url 'admin_alertas' %}">Alertas</a>
+    · <a href="{% url 'buscar_pedidos' %}">Buscar pedidos</a>
+  </p>
+
+  <form method="get" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small" for="sede">Sede</label>
+        <select id="sede" name="sede" class="form-select">
+          <option value="">Todas las sedes</option>
+          {% for s in sedes %}
+            <option value="{{ s.id }}" {% if filtros.sede and filtros.sede.id == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small" for="dias">Período de las gráficas de ventas</label>
+        <select id="dias" name="dias" class="form-select">
+          {% for d in dias_permitidos %}
+            <option value="{{ d }}" {% if filtros.dias == d %}selected{% endif %}>Últimos {{ d }} días</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Actualizar</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card card-domi h-100"><div class="card-body">
+        <div class="text-muted small"><i class="bi bi-receipt me-1"></i>Pedidos de hoy</div>
+        <div class="fs-2 fw-bold" id="kpi-pedidos">{{ indicadores.pedidos }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-domi h-100"><div class="card-body">
+        <div class="text-muted small"><i class="bi bi-cash-coin me-1"></i>Ventas de hoy</div>
+        <div class="fs-2 fw-bold" id="kpi-ventas">${{ indicadores.ventas|floatformat:"0g" }}</div>
+        <div class="text-muted small">Total cobrado, sin cancelados</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-domi h-100"><div class="card-body">
+        <div class="text-muted small"><i class="bi bi-stopwatch me-1"></i>Tiempo promedio de entrega</div>
+        <div class="fs-2 fw-bold" id="kpi-tiempo">{% if indicadores.tiempo_promedio is not None %}{{ indicadores.tiempo_promedio }} min{% else %}—{% endif %}</div>
+        <div class="text-muted small">Pedidos entregados hoy</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-domi h-100"><div class="card-body">
+        <div class="text-muted small"><i class="bi bi-x-circle me-1"></i>Cancelaciones de hoy</div>
+        <div class="fs-2 fw-bold" id="kpi-cancelaciones">{{ indicadores.cancelaciones }}</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="card card-domi h-100"><div class="card-body">
+        <h5 class="fw-bold">Ventas de los últimos {{ filtros.dias }} días</h5>
+        <div style="height: 280px;"><canvas id="grafica-ventas" aria-label="Ventas por día" role="img"></canvas></div>
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-domi h-100"><div class="card-body">
+        <h5 class="fw-bold">Pedidos por hora (hoy)</h5>
+        <div style="height: 280px;"><canvas id="grafica-horas" aria-label="Pedidos por hora" role="img"></canvas></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card card-domi mb-4">
+    <div class="card-body">
+      <h5 class="fw-bold">Ocupación de la cocina por sede</h5>
+      <p class="text-muted small mb-3">Pedidos de la franja actual frente al tope configurado en cada sede.</p>
+      {% if graficas.ocupacion.etiquetas %}
+        <div style="height: 220px;"><canvas id="grafica-ocupacion" aria-label="Ocupación de cocina por sede" role="img"></canvas></div>
+      {% endif %}
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle mb-0" id="tabla-ocupacion">
+          <thead class="table-light">
+            <tr><th>Sede</th><th>Franja</th><th class="text-end">Ocupados / tope</th><th class="text-end">En cocina ahora</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            {% for o in ocupacion %}
+            <tr>
+              <td>{{ o.sede }}</td>
+              <td>{{ o.franja|default:"—" }}</td>
+              <td class="text-end">{% if o.tope %}{{ o.ocupados }} / {{ o.tope }} ({{ o.porcentaje }} %){% else %}—{% endif %}</td>
+              <td class="text-end">{{ o.en_cocina }}</td>
+              <td>
+                {% if o.nivel == 'lleno' %}<span class="badge bg-danger">Al límite</span>
+                {% elif o.nivel == 'alerta' %}<span class="badge bg-warning text-dark">Cerca del límite</span>
+                {% elif o.nivel == 'normal' %}<span class="badge bg-success">Normal</span>
+                {% else %}<span class="badge bg-secondary">Sin tope</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No hay sedes activas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ graficas|json_script:"datos-graficas" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var datos = JSON.parse(document.getElementById('datos-graficas').textContent);
+  var cargo = typeof Chart !== 'undefined';
+  var ids = ['grafica-ventas', 'grafica-horas', 'grafica-ocupacion'];
+  if (!cargo) {
+    ids.forEach(function (id) {
+      var lienzo = document.getElementById(id);
+      if (lienzo) lienzo.parentNode.innerHTML = '<p class="text-muted small">No se pudieron cargar las gráficas (sin conexión a la librería). Los datos están en las tablas y los indicadores.</p>';
+    });
+    return;
+  }
+  var ladrillo = '#A14646', coral = '#DA6556', arena = '#FDB773';
+  function pesos(n) { return '$' + Math.round(n).toLocaleString('es-CO'); }
+
+  var v = document.getElementById('grafica-ventas');
+  if (v) new Chart(v, {
+    type: 'bar',
+    data: {
+      labels: datos.ventas_dias.etiquetas,
+      datasets: [{ label: 'Ventas', data: datos.ventas_dias.ventas, backgroundColor: ladrillo, borderRadius: 4 }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function (c) { return pesos(c.parsed.y) + ' · ' + datos.ventas_dias.pedidos[c.dataIndex] + ' pedidos'; } } }
+      },
+      scales: { y: { beginAtZero: true, ticks: { callback: function (x) { return pesos(x); } } } }
+    }
+  });
+
+  var h = document.getElementById('grafica-horas');
+  if (h) new Chart(h, {
+    type: 'line',
+    data: {
+      labels: datos.por_hora.etiquetas,
+      datasets: [{ label: 'Pedidos', data: datos.por_hora.pedidos, borderColor: coral, backgroundColor: 'rgba(218,101,86,.15)', fill: true, tension: .3, pointRadius: 2 }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { maxTicksLimit: 8 } } }
+    }
+  });
+
+  var o = document.getElementById('grafica-ocupacion');
+  if (o) new Chart(o, {
+    type: 'bar',
+    data: {
+      labels: datos.ocupacion.etiquetas,
+      datasets: [{
+        label: '% del tope', data: datos.ocupacion.porcentajes, borderRadius: 4,
+        backgroundColor: datos.ocupacion.porcentajes.map(function (p) { return p >= 100 ? '#dc3545' : p >= 80 ? arena : ladrillo; })
+      }]
+    },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.parsed.x + ' % del tope'; } } } },
+      scales: { x: { beginAtZero: true, suggestedMax: 100, ticks: { callback: function (x) { return x + ' %'; } } } }
+    }
+  });
+})();
+setTimeout(function () { window.location.reload(); }, 60000);
+</script>
+{% endblock %}
