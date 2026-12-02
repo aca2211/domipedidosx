@@ -57,8 +57,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (search) search.addEventListener('input', apply);
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
-        chips.forEach(function (c) { c.classList.remove('active'); });
-        chip.classList.add('active');
+        chips.forEach(function (c) {
+          var seleccionado = c === chip;
+          c.classList.toggle('active', seleccionado);
+          c.setAttribute('aria-pressed', String(seleccionado));
+        });
         activeCat = chip.dataset.catChip;
         apply();
       });

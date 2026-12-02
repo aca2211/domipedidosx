@@ -4,7 +4,7 @@
 {% block title %}DomiPedidosX · Pide en tu sede{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/inicio-publico.css' %}">
+  <link rel="stylesheet" href="{% static 'css/inicio-publico.css' %}?v=carrusel-1">
 {% endblock %}
 
 {% block content %}
@@ -17,15 +17,53 @@
     </a>
   </div>
 
-  <div class="inicio-hero-foto">
-    <img
+  <div id="inicio-carrusel" class="inicio-hero-foto carousel slide"
+       role="region" aria-label="Fotos del menú" data-bs-interval="false">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#inicio-carrusel" data-bs-slide-to="0"
+              class="active" aria-current="true" aria-label="Hamburguesa"></button>
+      <button type="button" data-bs-target="#inicio-carrusel" data-bs-slide-to="1"
+              aria-label="Papas fritas"></button>
+      <button type="button" data-bs-target="#inicio-carrusel" data-bs-slide-to="2"
+              aria-label="Sushi"></button>
+    </div>
+
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img
       src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
       alt="Hamburguesa con vegetales frescos y pan de sésamo"
       width="1200"
       height="900"
       fetchpriority="high"
       referrerpolicy="no-referrer">
+      </div>
+      <div class="carousel-item">
+        <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=1200"
+             alt="Papas fritas doradas" decoding="async" referrerpolicy="no-referrer">
+      </div>
+      <div class="carousel-item">
+        <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1200"
+             alt="Rollos de sushi" decoding="async" referrerpolicy="no-referrer">
+      </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button"
+            data-bs-target="#inicio-carrusel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Foto anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button"
+            data-bs-target="#inicio-carrusel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Foto siguiente</span>
+    </button>
   </div>
+</section>
+
+<section class="inicio-publicidad" aria-label="Publicidad de DomiPedidosX">
+  <img src="{% static 'img/publicidad/pide-rapido.jpeg' %}" alt="Pide rápido, saborea fácil" width="756" height="1344" loading="lazy" decoding="async">
+  <img src="{% static 'img/publicidad/domina-el-hambre.jpeg' %}" alt="Pide rápido, domina el hambre" width="756" height="1344" loading="lazy" decoding="async">
 </section>
 
 {% if destacados %}

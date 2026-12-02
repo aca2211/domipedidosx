@@ -308,3 +308,105 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* Afiches de la portada pública */
+.inicio-publicidad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 46rem;
+    margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+}
+
+.inicio-publicidad img {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    justify-self: center;
+    border: 1px solid #EB895B;
+    border-radius: 1rem;
+}
+
+@media (min-width: 576px) {
+    .inicio-publicidad {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Composición de los afiches */
+.inicio-publicidad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(.85rem, 2vw, 1.25rem);
+    width: 86%;
+    max-width: 54rem;
+    margin: clamp(1.75rem, 4vw, 3rem) auto 0;
+}
+
+.inicio-publicidad img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    border: 1px solid #EB895B;
+    border-radius: .9rem;
+    box-shadow: 0 5px 16px rgb(161 70 70 / 8%);
+}
+
+@media (max-width: 575.98px) {
+    .inicio-publicidad {
+        grid-template-columns: minmax(0, 1fr);
+        width: min(100%, 22rem);
+        gap: 1rem;
+    }
+}
+
+/* Carrusel de fotos de la portada */
+#inicio-carrusel .carousel-inner {
+    position: absolute;
+    inset: 0;
+}
+
+#inicio-carrusel .carousel-item {
+    height: 100%;
+}
+
+#inicio-carrusel .carousel-control-prev,
+#inicio-carrusel .carousel-control-next {
+    top: 50%;
+    bottom: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: rgb(45 20 16 / 78%);
+    opacity: 1;
+}
+
+#inicio-carrusel .carousel-control-prev { left: .75rem; }
+#inicio-carrusel .carousel-control-next { right: .75rem; }
+
+#inicio-carrusel .carousel-indicators {
+    width: max-content;
+    margin: 0 auto .7rem;
+    padding: 0 .55rem;
+    border-radius: 2rem;
+    background: rgb(45 20 16 / 78%);
+}
+
+#inicio-carrusel .carousel-indicators button {
+    width: 1.4rem;
+    height: .25rem;
+}
+
+#inicio-carrusel .carousel-indicators .active {
+    background-color: #FDB773;
+}
+
+#inicio-carrusel button:focus-visible {
+    outline: 2px solid #FDB773;
+    outline-offset: 2px;
+}

@@ -1,5 +1,5 @@
 {% if user.is_authenticated and user.role == 'cliente' %}
-<form method="post" action="{% url 'carrito_agregar' %}" class="card-footer bg-white border-0 pt-0 pb-3">
+<form method="post" action="{% url 'carrito_agregar' %}" class="card-footer bg-white border-0 pt-0 pb-3{% if tarjeta_menu %} menu-producto-formulario{% endif %}">
   {% csrf_token %}
   <input type="hidden" name="product_id" value="{{ p.id }}">
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -41,7 +41,7 @@
     {% endif %}
   </details>
   {% endif %}
-  <div class="input-group">
+  <div class="input-group{% if tarjeta_menu %} menu-producto-controles{% endif %}">
     {% if sede_id %}
       <input type="hidden" name="sede_id" value="{{ sede_id }}">
     {% else %}
@@ -50,8 +50,16 @@
       </select>
     {% endif %}
     <input type="number" name="cantidad" value="1" min="1" max="50" class="form-control form-control-sm" style="max-width: 80px;" aria-label="Cantidad">
+    {% if not tarjeta_menu %}
     <button class="btn btn-domi btn-sm" type="submit"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
+    {% endif %}
   </div>
+  {% if tarjeta_menu %}
+    <div class="menu-producto-compra">
+      <span class="menu-producto-precio">$ {{ p.price|floatformat:"-2g" }}</span>
+      <button class="btn btn-domi" type="submit"><i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Agregar</button>
+    </div>
+  {% endif %}
 </form>
 {% elif not user.is_authenticated %}
 <div class="card-footer bg-white border-0 pt-0 pb-3">
