@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Pedido #{{ pedido.pk }} · DomiPedidosX{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <div class="fade-in auth-card">
   {% include 'pedidos/includes/seguimiento_pedido.html' %}
   <p id="aviso-seguimiento" class="visually-hidden" role="status"></p>
@@ -11,4 +12,6 @@
 {% if refrescar %}
 <script src="{% static 'js/seguimiento-pedido.js' %}" defer></script>
 {% endif %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{% static 'js/mapa-repartidor.js' %}"></script>
 {% endblock %}

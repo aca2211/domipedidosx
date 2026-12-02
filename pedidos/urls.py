@@ -40,4 +40,6 @@ urlpatterns = [
     path('operador/pedido/<int:pk>/creado/', views_operador.pedido_creado_operador, name='operador_pedido_creado'),
     path('repartidor/panel/', views_repartidor.panel_repartidor, name='repartidor_panel'),
     path('repartidor/pedido/<int:pk>/entregar/', views_repartidor.marcar_entregado, name='repartidor_entregar'),
+    path('pedido/<int:pk>/ubicacion/', views_repartidor.consultar_ubicacion_repartidor, name='pedido_ubicacion'),
+    path('repartidor/pedido/<int:pk>/ubicacion/', views_repartidor.actualizar_ubicacion_repartidor, name='repartidor_ubicacion'),
 ]

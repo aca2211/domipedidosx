@@ -1,3 +1,4 @@
+{% load l10n %}
 <section id="seguimiento-pedido"
          data-estado="{{ pedido.estado }}"
          data-etiqueta="{{ pedido.get_estado_display }}"
@@ -40,7 +41,29 @@
       {% if pedido.repartidor %}
         <p class="mb-1"><i class="bi bi-bicycle me-1"></i><strong>Repartidor:</strong> {{ pedido.repartidor.get_full_name|default:pedido.repartidor.username }}</p>
       {% endif %}
-      {% if pedido.observaciones %}<p class="mb-1"><i class="bi bi-chat-left-text me-1"></i>{{ pedido.observaciones }}</p>{% endif %}
+
+      {% if pedido.estado == 'en_camino' and pedido.tipo_entrega == 'domicilio' %}
+        <div class="mt-3 p-2 border rounded bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold small"><i class="bi bi-map me-1 text-danger"></i>Ubicación del repartidor en vivo</span>
+            <small id="mapa-repartidor-estado" class="text-muted">
+              {% if pedido.ubicacion_actualizada_en %}
+                Última actualización: {{ pedido.ubicacion_actualizada_en|time:"H:i:s" }}
+              {% else %}
+                Esperando señal GPS del repartidor...
+              {% endif %}
+            </small>
+          </div>
+          <div id="mapa-repartidor-cliente"
+               data-pedido-id="{{ pedido.pk }}"
+               data-url="{% url 'pedido_ubicacion' pedido.pk %}"
+               data-lat="{{ pedido.repartidor_lat|unlocalize|default_if_none:'' }}"
+               data-lng="{{ pedido.repartidor_lng|unlocalize|default_if_none:'' }}"
+               style="height: 260px; border-radius: 8px; z-index: 1;"></div>
+        </div>
+      {% endif %}
+
+      {% if pedido.observaciones %}<p class="mb-1 mt-2"><i class="bi bi-chat-left-text me-1"></i>{{ pedido.observaciones }}</p>{% endif %}
       <hr>
       {% for d in pedido.detalles.all %}
         <div class="d-flex justify-content-between small py-1"><span>{{ d.cantidad }} × {{ d.producto.name }}</span><span>${{ d.subtotal|floatformat:0 }}</span></div>
