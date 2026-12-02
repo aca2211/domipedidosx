@@ -181,3 +181,58 @@ footer { font-size: .85rem; border-top: 3px solid var(--domi-soft) !important; }
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
 }
+
+/* Columnas del tablero de cocina */
+.cocina-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+}
+
+.cocina-columna {
+    min-width: 0;
+    padding: .9rem;
+    border: 1px solid var(--cocina-acento);
+    border-top-width: 4px;
+    border-radius: 1rem;
+    background: var(--cocina-fondo);
+}
+
+.cocina-columna--recibido {
+    --cocina-acento: #FDB773;
+    --cocina-fondo: #FFF1E2;
+}
+
+.cocina-columna--en_preparacion {
+    --cocina-acento: #EB895B;
+    --cocina-fondo: #FCE9DF;
+}
+
+.cocina-columna--listo {
+    --cocina-acento: #DA6556;
+    --cocina-fondo: #FBE7E5;
+}
+
+.cocina-columna > .d-flex:first-child {
+    gap: .5rem;
+    padding-bottom: .35rem;
+}
+
+.cocina-columna .badge-domi {
+    background: #fff;
+    color: #A14646;
+}
+
+.cocina-columna > .card:last-child {
+    margin-bottom: 0 !important;
+}
+
+@media (min-width: 768px) {
+    .cocina-columnas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cocina-columna {
+        min-height: 22rem;
+    }
+}
