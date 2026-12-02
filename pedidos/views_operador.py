@@ -15,6 +15,7 @@ from .cobertura import evaluar_direcciones
 from .forms import PedidoOperadorForm
 from .models import Pedido
 from .permissions import rol_requerido
+from .repartidores import estado_repartidores, repartidor_sugerido, repartidores_de_la_sede
 from .services import crear_pedido
 
 User = get_user_model()
@@ -115,17 +116,13 @@ def panel_operador(request):
         .select_related('cliente', 'repartidor')
         .order_by('-created_at', '-id')
     )
-    repartidores = (
-        User.objects
-        .filter(role='repartidor', is_active=True)
-        .filter(Q(sede=sede) | Q(sede__isnull=True))
-        .order_by('first_name', 'username')
-    )
+    sugerido = repartidor_sugerido(sede)  # HU42
     return render(request, 'pedidos/operador/panel.html', {
         'sede': sede,
         'sedes': [],
         'pedidos': pedidos,
-        'repartidores': repartidores,
+        'repartidores': estado_repartidores(sede),   # HU42: con su estado y entregas de hoy
+        'repartidor_sugerido': sugerido,
         'alertas_stock': productos_bajo_minimo(sede),
         'capacidad': estado_capacidad(sede),  # HU28
     })
@@ -151,6 +148,45 @@ def asignar_repartidor_pedido(request, pk):
     else:
         rep_nombre = pedido.repartidor.get_full_name() or pedido.repartidor.username
         messages.success(request, f'Pedido #{pedido.pk} asignado a {rep_nombre} (En camino).')
+    return redirect('operador_panel')
+
+
+@rol_requerido('operador')
+@require_POST
+def asignar_repartidor_auto(request, pk):
+    """Asigna al pedido el repartidor disponible sugerido por el sistema (HU42)."""
+    sede = sede_del_operador(request)
+    if sede is None:
+        messages.error(request, 'Primero elige la sede con la que vas a trabajar.')
+        return redirect('operador_panel')
+    from django.http import Http404
+    from .services import AsignacionError, asignar_repartidor_automatico
+    try:
+        pedido = asignar_repartidor_automatico(pk, sede)
+    except Pedido.DoesNotExist:
+        raise Http404
+    except AsignacionError as e:
+        messages.error(request, str(e))
+    else:
+        rep_nombre = pedido.repartidor.get_full_name() or pedido.repartidor.username
+        messages.success(request, f'Pedido #{pedido.pk} asignado automáticamente a {rep_nombre} (En camino).')
+    return redirect('operador_panel')
+
+
+@rol_requerido('operador')
+@require_POST
+def cambiar_disponibilidad_repartidor(request, pk):
+    """Marca a un repartidor de la sede como disponible o no disponible (HU42)."""
+    sede = sede_del_operador(request)
+    if sede is None:
+        messages.error(request, 'Primero elige la sede con la que vas a trabajar.')
+        return redirect('operador_panel')
+    repartidor = get_object_or_404(repartidores_de_la_sede(sede), pk=pk)
+    repartidor.disponible = request.POST.get('disponible') == '1'
+    repartidor.save(update_fields=['disponible'])
+    nombre = repartidor.get_full_name() or repartidor.username
+    estado = 'disponible' if repartidor.disponible else 'no disponible'
+    messages.success(request, f'{nombre} quedó marcado como {estado}.')
     return redirect('operador_panel')
 
 
