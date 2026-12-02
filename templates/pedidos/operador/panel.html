@@ -185,7 +185,7 @@
                       <select name="repartidor_id" class="form-select form-select-sm w-auto" required>
                         <option value="">Elegir repartidor...</option>
                         {% for rep in repartidores %}
-                          <option value="{{ rep.usuario.pk }}"{% if rep.estado == 'no_disponible' %} disabled{% endif %}{% if repartidor_sugerido and repartidor_sugerido.pk == rep.usuario.pk %} selected{% endif %}>{{ rep.nombre }} · {{ rep.etiqueta }}</option>
+                          <option value="{{ rep.usuario.pk }}"{% if rep.estado != 'disponible' %} disabled{% endif %}{% if repartidor_sugerido and repartidor_sugerido.pk == rep.usuario.pk %} selected{% endif %}>{{ rep.nombre }} · {{ rep.etiqueta }}</option>
                         {% endfor %}
                       </select>
                       <button type="submit" class="btn btn-sm btn-domi">Asignar</button>
