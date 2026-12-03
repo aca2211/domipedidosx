@@ -88,3 +88,151 @@ footer { font-size: .85rem; border-top: 3px solid var(--domi-soft) !important; }
         padding: .65rem .75rem;
     }
 }
+
+/* Pedidos del cliente, reparto y operación */
+.pedidos-grupo {
+    display: grid;
+    gap: .85rem;
+}
+
+.pedido-resumen {
+    display: grid;
+    gap: .85rem;
+    padding: 1rem 1.15rem;
+}
+
+.card.pedido-resumen-activo {
+    border: 1px solid #FDB773;
+    background: #FFFAF6;
+}
+
+.pedido-resumen-datos {
+    min-width: 0;
+}
+
+.pedido-resumen-total {
+    margin-top: .5rem;
+}
+
+.pedido-resumen-acciones,
+.operador-accesos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.entrega-cabecera {
+    margin-bottom: 1rem;
+    padding: .8rem 1rem;
+    border-left: 3px solid #DA6556;
+    border-radius: .75rem;
+    background: #FBE7E5;
+}
+
+.entrega-contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.entrega-ubicacion {
+    min-width: 0;
+    padding: .65rem;
+    border: 1px solid #EEDCD5;
+    border-radius: .75rem;
+    background: #FFFAF6;
+}
+
+.entrega-ubicacion .mapa-mini-repartidor {
+    height: clamp(12rem, 30vw, 19rem);
+    border-radius: .55rem;
+}
+
+.operador-accesos a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .75rem;
+    border: 1px solid #EEDCD5;
+    border-radius: .6rem;
+    background: #fff;
+    color: #A14646;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.operador-accesos a:hover {
+    background: #FFF1E2;
+    border-color: #EB895B;
+}
+
+@media (min-width: 768px) {
+    .pedidos-grupo-activos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pedido-resumen:not(.pedido-resumen-activo) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .entrega-contenido {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
+
+/* Columnas del tablero de cocina */
+.cocina-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+}
+
+.cocina-columna {
+    min-width: 0;
+    padding: .9rem;
+    border: 1px solid var(--cocina-acento);
+    border-top-width: 4px;
+    border-radius: 1rem;
+    background: var(--cocina-fondo);
+}
+
+.cocina-columna--recibido {
+    --cocina-acento: #FDB773;
+    --cocina-fondo: #FFF1E2;
+}
+
+.cocina-columna--en_preparacion {
+    --cocina-acento: #EB895B;
+    --cocina-fondo: #FCE9DF;
+}
+
+.cocina-columna--listo {
+    --cocina-acento: #DA6556;
+    --cocina-fondo: #FBE7E5;
+}
+
+.cocina-columna > .d-flex:first-child {
+    gap: .5rem;
+    padding-bottom: .35rem;
+}
+
+.cocina-columna .badge-domi {
+    background: #fff;
+    color: #A14646;
+}
+
+.cocina-columna > .card:last-child {
+    margin-bottom: 0 !important;
+}
+
+@media (min-width: 768px) {
+    .cocina-columnas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cocina-columna {
+        min-height: 22rem;
+    }
+}

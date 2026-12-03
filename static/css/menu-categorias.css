@@ -1,0 +1,75 @@
+.menu-categorias {
+    display: flex;
+    gap: .6rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    padding: .65rem .5rem .8rem;
+    border-bottom: 1px solid #efdfd9;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #EB895B transparent;
+}
+
+.menu-categoria {
+    display: grid;
+    grid-template-rows: 3.6rem auto;
+    justify-items: center;
+    align-content: start;
+    gap: .5rem;
+    flex: 0 0 6.75rem;
+    padding: .45rem .3rem;
+    border: 0;
+    border-radius: .85rem;
+    background: transparent;
+    color: #482323;
+    font-size: .83rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    scroll-snap-align: start;
+}
+
+.menu-categoria-icono {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border: 2px solid transparent;
+    border-radius: 1.15rem;
+    background: #FFF0E5;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.menu-categoria:hover .menu-categoria-icono {
+    background: #FFE3CB;
+}
+
+.menu-categoria.active {
+    color: #A14646;
+    font-weight: 750;
+}
+
+.menu-categoria.active .menu-categoria-icono {
+    border-color: #A14646;
+    background: #FDB773;
+}
+
+.menu-categoria:focus-visible {
+    outline: 2px solid #A14646;
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .menu-categoria {
+        flex-basis: 5.5rem;
+    }
+}
+
+/* Imágenes subidas para las categorías */
+.menu-categoria-icono img {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+}

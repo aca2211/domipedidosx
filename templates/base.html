@@ -8,9 +8,10 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link href="{% static 'css/domi.css' %}" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/fondo-domi.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="domi-sitio {% block clase_pagina %}{% endblock %}">
 <nav class="navbar {% if user.is_authenticated and user.role == 'admin' %}navbar-expand-xl{% else %}navbar-expand-md{% endif %} navbar-light navbar-domi sticky-top shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="{% url 'home' %}"><img src="{% static 'img/logo-icono.png' %}" alt="Logo de DomiPedidosX"><span>DomiPedidos<span class="x">X</span></span></a>
@@ -81,6 +82,6 @@
 {% endblock %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{% static 'js/domi.js' %}"></script>
+<script src="{% static 'js/domi.js' %}?v=categorias-1"></script>
 </body>
 </html>

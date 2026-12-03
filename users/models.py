@@ -31,6 +31,8 @@ class CustomUser(AbstractUser):
         help_text='Sede donde trabaja (obligatoria para operador y cocina).',
     )
 
+    disponible = models.BooleanField('disponible para entregas', default=True)
+
     def clean(self):
         super().clean()
         if self.role in self.ROLES_CON_SEDE and not self.sede_id:

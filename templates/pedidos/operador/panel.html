@@ -2,7 +2,14 @@
 {% block title %}Panel del operador · DomiPedidosX{% endblock %}
 {% block content %}
 <div class="fade-in">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
   <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2"></i>Panel del operador</h2>
+    {% if sede %}
+      <a class="btn btn-domi" href="{% url 'operador_elegir_cliente' %}">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo pedido
+      </a>
+    {% endif %}
+  </div>
 
   {% if not sede %}
     <p class="text-muted">Elige la sede con la que vas a trabajar.</p>
@@ -46,32 +53,11 @@
       {% endif %}
     {% endif %}
 
-    <div class="row g-3 mb-4">
-      <div class="col-md-6 col-lg-3">
-        <a class="card card-domi hover role-tile" href="{% url 'operador_elegir_cliente' %}">
-          <i class="bi bi-telephone-inbound"></i>
-          <div><div class="fw-bold">Nuevo pedido</div><small class="text-muted">Tomar un pedido por teléfono</small></div>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a class="card card-domi hover role-tile" href="{% url 'menu_list' %}?sede={{ sede.id }}">
-          <i class="bi bi-journal-richtext"></i>
-          <div><div class="fw-bold">Ver menú</div><small class="text-muted">Productos de la sede</small></div>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a class="card card-domi hover role-tile" href="/admin/menu/">
-          <i class="bi bi-shop"></i>
-          <div><div class="fw-bold">Gestionar menú</div><small class="text-muted">Sedes, categorías y productos</small></div>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a class="card card-domi hover role-tile" href="{% url 'operador_historial' %}">
-          <i class="bi bi-receipt"></i>
-          <div><div class="fw-bold">Todos los pedidos</div><small class="text-muted">Historial completo</small></div>
-        </a>
-      </div>
-    </div>
+    <nav class="operador-accesos mb-4" aria-label="Acciones del operador">
+      <a href="{% url 'menu_list' %}?sede={{ sede.id }}"><i class="bi bi-journal-richtext" aria-hidden="true"></i>Ver menú</a>
+      <a href="/admin/menu/"><i class="bi bi-shop" aria-hidden="true"></i>Gestionar menú</a>
+      <a href="{% url 'operador_historial' %}"><i class="bi bi-receipt" aria-hidden="true"></i>Todos los pedidos</a>
+    </nav>
 
     {% if alertas_stock %}
     <div class="card card-domi mb-4 border-warning">
@@ -100,6 +86,65 @@
       </div>
     </div>
     {% endif %}
+
+    <div class="card card-domi mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Pedidos de hoy</h5>
+          <span class="badge badge-domi rounded-pill">{{ pedidos|length }}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Hora</th>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Estado</th>
+                <th>Repartidor</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in pedidos %}
+              <tr>
+                <td>{{ p.created_at|time:"H:i" }}</td>
+                <td>#{{ p.pk }}</td>
+                <td>{{ p.cliente.get_full_name|default:p.cliente.username }}</td>
+                <td>
+                  <span class="badge {% if p.estado == 'entregado' %}bg-success{% elif p.estado == 'cancelado' %}bg-danger{% elif p.estado == 'en_camino' %}bg-primary{% elif p.estado == 'listo' %}bg-info text-dark{% elif p.estado == 'en_preparacion' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ p.get_estado_display }}</span>
+                </td>
+                <td>
+                  {% if p.tipo_entrega == 'mostrador' %}
+                    <span class="text-muted small">Mostrador</span>
+                  {% elif p.repartidor %}
+                    <span class="small fw-semibold"><i class="bi bi-bicycle me-1"></i>{{ p.repartidor.get_full_name|default:p.repartidor.username }}</span>
+                  {% elif p.estado == 'listo' %}
+                    <form method="post" action="{% url 'operador_asignar_repartidor' p.pk %}" class="d-flex flex-wrap gap-1">
+                      {% csrf_token %}
+                      <select name="repartidor_id" class="form-select form-select-sm w-auto" required>
+                        <option value="">Elegir repartidor...</option>
+                        {% for rep in repartidores %}
+                          <option value="{{ rep.usuario.pk }}"{% if rep.estado != 'disponible' %} disabled{% endif %}{% if repartidor_sugerido and repartidor_sugerido.pk == rep.usuario.pk %} selected{% endif %}>{{ rep.nombre }} · {{ rep.etiqueta }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-domi">Asignar</button>
+                      <button type="submit" formaction="{% url 'operador_asignar_repartidor_auto' p.pk %}" formnovalidate class="btn btn-sm btn-outline-domi" title="Asigna al repartidor disponible con menos entregas hoy"><i class="bi bi-magic me-1"></i>Auto</button>
+                    </form>
+                  {% else %}
+                    <span class="text-muted small">Pendiente</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">${{ p.total|floatformat:0 }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">Aún no hay pedidos hoy en esta sede.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
     {% if repartidores %}
     <div class="card card-domi mb-4" id="panel-repartidores">
@@ -147,64 +192,6 @@
     </div>
     {% endif %}
 
-    <div class="card card-domi">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0">Pedidos de hoy</h5>
-          <span class="badge badge-domi rounded-pill">{{ pedidos|length }}</span>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Hora</th>
-                <th>Pedido</th>
-                <th>Cliente</th>
-                <th>Estado</th>
-                <th>Repartidor</th>
-                <th class="text-end">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for p in pedidos %}
-              <tr>
-                <td>{{ p.created_at|time:"H:i" }}</td>
-                <td>#{{ p.pk }}</td>
-                <td>{{ p.cliente.get_full_name|default:p.cliente.username }}</td>
-                <td>
-                  <span class="badge {% if p.estado == 'entregado' %}bg-success{% elif p.estado == 'cancelado' %}bg-danger{% elif p.estado == 'en_camino' %}bg-primary{% elif p.estado == 'listo' %}bg-info text-dark{% elif p.estado == 'en_preparacion' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ p.get_estado_display }}</span>
-                </td>
-                <td>
-                  {% if p.tipo_entrega == 'mostrador' %}
-                    <span class="text-muted small">Mostrador</span>
-                  {% elif p.repartidor %}
-                    <span class="small fw-semibold"><i class="bi bi-bicycle me-1"></i>{{ p.repartidor.get_full_name|default:p.repartidor.username }}</span>
-                  {% elif p.estado == 'listo' %}
-                    <form method="post" action="{% url 'operador_asignar_repartidor' p.pk %}" class="d-flex flex-wrap gap-1">
-                      {% csrf_token %}
-                      <select name="repartidor_id" class="form-select form-select-sm w-auto" required>
-                        <option value="">Elegir repartidor...</option>
-                        {% for rep in repartidores %}
-                          <option value="{{ rep.usuario.pk }}"{% if rep.estado == 'no_disponible' %} disabled{% endif %}{% if repartidor_sugerido and repartidor_sugerido.pk == rep.usuario.pk %} selected{% endif %}>{{ rep.nombre }} · {{ rep.etiqueta }}</option>
-                        {% endfor %}
-                      </select>
-                      <button type="submit" class="btn btn-sm btn-domi">Asignar</button>
-                      <button type="submit" formaction="{% url 'operador_asignar_repartidor_auto' p.pk %}" formnovalidate class="btn btn-sm btn-outline-domi" title="Asigna al repartidor disponible con menos entregas hoy"><i class="bi bi-magic me-1"></i>Auto</button>
-                    </form>
-                  {% else %}
-                    <span class="text-muted small">Pendiente</span>
-                  {% endif %}
-                </td>
-                <td class="text-end">${{ p.total|floatformat:0 }}</td>
-              </tr>
-              {% empty %}
-              <tr><td colspan="6" class="text-center text-muted py-4">Aún no hay pedidos hoy en esta sede.</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
   {% endif %}
 </div>
 {% if capacidad %}

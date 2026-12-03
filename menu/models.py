@@ -41,6 +41,12 @@ class Sede(models.Model):
 class Category(models.Model):
     name = models.CharField('nombre', max_length=100)
     description = models.TextField('descripción', blank=True)
+    icon = models.ImageField(
+        'icono de la categoría',
+        upload_to='categorias/',
+        blank=True,
+        help_text='Se muestra en el menú. Usa una imagen cuadrada, preferiblemente con fondo transparente.',
+    )
 
     class Meta:
         verbose_name = 'categoría'

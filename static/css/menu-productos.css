@@ -1,0 +1,107 @@
+/* Tarjetas de producto del menú */
+.menu-producto {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+}
+
+.menu-producto-foto {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #FFF0E5;
+    color: #A14646;
+    font-size: 2rem;
+}
+
+.menu-producto-foto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.menu-producto-datos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .55rem;
+    padding: 1rem 1.15rem;
+}
+
+.menu-producto-nombre {
+    margin: 0;
+    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+    font-weight: 750;
+}
+
+.menu-producto-categoria {
+    padding: .25rem .6rem;
+    border-radius: .5rem;
+    background: #FFF0E5;
+    color: #482323;
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+.menu-producto-descripcion {
+    margin: 0;
+    color: #5b4a48;
+}
+
+.menu-producto-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .8rem;
+    margin-top: auto;
+    padding-top: .3rem;
+    color: #5b4a48;
+    font-size: .85rem;
+}
+
+.menu-producto .menu-producto-formulario {
+    padding-inline: 1.15rem;
+}
+
+.menu-producto-controles {
+    margin-bottom: .75rem;
+}
+
+.menu-producto-compra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .65rem;
+    padding-top: .7rem;
+    border-top: 1px solid #EFDFD9;
+}
+
+.menu-producto-publico {
+    margin: 0 1.15rem 1rem;
+}
+
+.menu-producto-publico > .card-footer {
+    padding: 0 !important;
+}
+
+.menu-producto-precio {
+    color: #A14646;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 800;
+}
+
+.menu-producto-compra .btn {
+    border-radius: .65rem;
+    font-weight: 650;
+}
+
+@media (max-width: 575.98px) {
+    .menu-producto-compra > .btn,
+    .menu-producto-publico > .card-footer {
+        width: 100%;
+    }
+}

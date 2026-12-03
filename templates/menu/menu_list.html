@@ -1,5 +1,12 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Menú · DomiPedidosX{% endblock %}
+{% block clase_pagina %}domi-menu{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/menu-productos.css' %}">
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/menu-categorias.css' %}?v=iconos-1">
+{% endblock %}
 {% block content %}
 <div class="fade-in">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
@@ -22,29 +29,63 @@
     <input id="menu-search" type="search" class="form-control" placeholder="Buscar producto...">
   </div>
 
-  <div class="d-flex flex-wrap gap-2 mb-4">
-    <button type="button" class="btn btn-sm btn-outline-domi active" data-cat-chip="">Todas</button>
+  <div class="menu-categorias" role="group" aria-label="Filtrar por categoría">
+    <button type="button" class="menu-categoria active" data-cat-chip="" aria-pressed="true">
+      <span class="menu-categoria-icono" aria-hidden="true">🍽️</span>
+      <span>Todas</span>
+    </button>
     {% for c in categories %}
-      <button type="button" class="btn btn-sm btn-outline-domi" data-cat-chip="{{ c.name|lower }}">{{ c.name }}</button>
+      {% with clave=c.name|slugify %}
+        <button type="button" class="menu-categoria" data-cat-chip="{{ c.name|lower }}" aria-pressed="false">
+          <span class="menu-categoria-icono" aria-hidden="true">
+            {% if c.icon %}
+              <img src="{{ c.icon.url }}" alt="" width="44" height="44"
+                   loading="lazy" decoding="async">
+            {% elif 'hamburgues' in clave %}🍔
+            {% elif 'arepa' in clave %}🫓
+            {% elif 'bebida' in clave or 'jugo' in clave %}🥤
+            {% elif 'acompanamiento' in clave or 'papa' in clave %}🍟
+            {% elif 'sushi' in clave %}🍣
+            {% elif 'pizza' in clave %}🍕
+            {% elif 'pollo' in clave %}🍗
+            {% elif 'ensalada' in clave or 'saludable' in clave %}🥗
+            {% elif 'postre' in clave %}🍰
+            {% else %}🍴{% endif %}
+          </span>
+          <span>{{ c.name }}</span>
+        </button>
+      {% endwith %}
     {% endfor %}
   </div>
 
   <div class="row g-3">
     {% for p in products %}
       <div class="col-md-6 col-lg-4" data-product data-name="{{ p.name|lower }}" data-cat="{{ p.category.name|lower }}">
-        <div class="card card-domi hover h-100">
-          {% if p.display_image_url %}<img src="{{ p.display_image_url }}" class="card-img-top" alt="{{ p.name }}" style="height: 180px; object-fit: cover;">{% endif %}
-          <div class="card-body">
-            <span class="badge badge-domi mb-2">{{ p.category.name }}</span>
-            <h5 class="card-title fw-bold">{{ p.name }}</h5>
-            <p class="card-text text-muted">{{ p.description }}</p>
+        <div class="card card-domi menu-producto h-100">
+          <div class="menu-producto-foto">
+            {% if p.display_image_url %}
+              <img src="{{ p.display_image_url }}" class="card-img-top" alt="" loading="lazy" decoding="async">
+            {% else %}
+              <i class="bi bi-fork-knife" aria-hidden="true"></i>
+            {% endif %}
           </div>
-          <div class="card-footer bg-white border-0 pb-3 d-flex justify-content-between align-items-center">
-            <span class="price">${{ p.price|floatformat:0 }}</span>
-            <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ p.prep_time_minutes }} min</small>
-            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{% for sp in p.sedes_disponibles %}{{ sp.sede.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
+          <div class="card-body menu-producto-datos">
+            <h3 class="menu-producto-nombre">{{ p.name }}</h3>
+            <span class="menu-producto-categoria">{{ p.category.name }}</span>
+            {% if p.description %}<p class="menu-producto-descripcion">{{ p.description }}</p>{% endif %}
+            <div class="menu-producto-meta">
+              <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ p.prep_time_minutes }} min</span>
+              <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{% for sp in p.sedes_disponibles %}{{ sp.sede.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+            </div>
           </div>
-          {% include 'pedidos/includes/agregar_al_carrito.html' %}
+          {% if user.is_authenticated and user.role == 'cliente' %}
+            {% include 'pedidos/includes/agregar_al_carrito.html' with tarjeta_menu=True %}
+          {% else %}
+            <div class="menu-producto-compra menu-producto-publico">
+              <span class="menu-producto-precio">$ {{ p.price|floatformat:"-2g" }}</span>
+              {% include 'pedidos/includes/agregar_al_carrito.html' %}
+            </div>
+          {% endif %}
         </div>
       </div>
     {% endfor %}

@@ -146,12 +146,25 @@ class DisponibilidadTests(BaseAsignacion):
         self.assertEqual((p.estado, p.repartidor), ('listo', None))
         self.assertIn('no disponible', ' '.join(self.mensajes(r)))
 
-    def test_la_asignacion_manual_sigue_permitiendo_a_uno_en_entrega(self):
-        self.pedido('en_camino', repartidor=self.ana)
-        p = self.pedido()
-        self.client.post(reverse('operador_asignar_repartidor', args=[p.pk]), {'repartidor_id': self.ana.pk})
-        p.refresh_from_db()
-        self.assertEqual(p.repartidor, self.ana)
+    def test_rechaza_otro_pedido_hasta_que_el_repartidor_entregue(self):
+        en_camino = self.pedido('en_camino', repartidor=self.ana)
+        nuevo = self.pedido()
+        url = reverse('operador_asignar_repartidor', args=[nuevo.pk])
+
+        respuesta = self.client.post(url, {'repartidor_id': self.ana.pk})
+        self.assertIn('ya tiene un pedido en camino', ' '.join(self.mensajes(respuesta)))
+        nuevo.refresh_from_db()
+        self.assertEqual((nuevo.estado, nuevo.repartidor_id), ('listo', None))
+
+        self.client.force_login(self.ana)
+        self.client.post(reverse('repartidor_entregar', args=[en_camino.pk]))
+        en_camino.refresh_from_db()
+        self.assertEqual(en_camino.estado, 'entregado')
+
+        self.client.force_login(self.operador)
+        self.client.post(url, {'repartidor_id': self.ana.pk})
+        nuevo.refresh_from_db()
+        self.assertEqual((nuevo.estado, nuevo.repartidor_id), ('en_camino', self.ana.pk))
 
 
 class PanelOperadorRepartidoresTests(BaseAsignacion):

@@ -1,0 +1,44 @@
+/* Fondos de DomiPedidosX */
+body.domi-sitio {
+    background: linear-gradient(
+        180deg, #FFE8DA 0, #FFF5EF 16rem, #FFFFFF 38rem
+    );
+    background-color: #FFFFFF;
+    background-repeat: no-repeat;
+}
+
+body.domi-sitio.domi-menu {
+    background: linear-gradient(
+        180deg, #F5AB80 0, #FBD2BD 18rem, #FFF4EE 35rem, #FFFFFF 50rem
+    );
+    background-color: #FFFFFF;
+    background-repeat: no-repeat;
+}
+
+body:has(> #container):not(.domi-sitio) {
+    background: linear-gradient(
+        180deg, #FCE5D7 0, #FFF5EF 15rem, #FFFFFF 34rem
+    );
+    background-color: #FFFFFF;
+    background-repeat: no-repeat;
+}
+
+html[data-theme="dark"] body:has(> #container):not(.domi-sitio) {
+    background: var(--body-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) body:has(> #container):not(.domi-sitio) {
+        background: var(--body-bg);
+    }
+}
+
+@media (max-width: 575.98px) {
+    body.domi-sitio.domi-menu {
+        background: linear-gradient(
+            180deg, #FABF9E 0, #FFE7DA 15rem, #FFFFFF 32rem
+        );
+        background-color: #FFFFFF;
+        background-repeat: no-repeat;
+    }
+}

@@ -248,11 +248,19 @@ def asignar_repartidor(pedido_id, sede, repartidor_id):
             raise AsignacionError(
                 f'El pedido #{pedido.pk} debe estar en estado «Listo» para asignar repartidor.'
             )
-        repartidor = User.objects.filter(pk=repartidor_id, role='repartidor', is_active=True).first()
+        repartidor = (
+            User.objects.select_for_update()
+            .filter(pk=repartidor_id, role='repartidor', is_active=True)
+            .first()
+        )
         if repartidor is None:
             raise AsignacionError('Selecciona un repartidor activo válido.')
         if repartidor.sede_id and repartidor.sede_id != sede.id:
             raise AsignacionError('Ese repartidor pertenece a otra sede.')
+        if Pedido.objects.filter(repartidor=repartidor, estado='en_camino').exists():
+            raise AsignacionError(
+                f'{repartidor.get_full_name() or repartidor.username} ya tiene un pedido en camino.'
+            )
         if not repartidor.disponible:
             raise AsignacionError(
                 f'{repartidor.get_full_name() or repartidor.username} está marcado como no disponible.'
