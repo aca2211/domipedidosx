@@ -86,6 +86,14 @@ python manage.py runserver
 ```
 Acceda a la aplicación abriendo un navegador web en `http://localhost:8000`.
 
+## Despliegue
+
+La aplicación está desplegada en Render. La configuración de despliegue está en `render.yaml` y `build.sh`.
+
+**Notas:**
+* El plan gratuito de la base de datos tiene vigencia limitada; verifique la política vigente de Render antes de depender de ella.
+* El servicio gratuito entra en reposo tras 15 minutos sin uso.
+* Las imágenes subidas se guardan en el disco del servidor y se pierden en cada redespliegue.
 
 ## Flujo de Trabajo (Git Flow)
 
