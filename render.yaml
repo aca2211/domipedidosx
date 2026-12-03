@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: domipedidosx
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn domipedidos.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: domipedidosx-db
+          property: connectionString
+
+databases:
+  - name: domipedidosx-db
+    plan: free

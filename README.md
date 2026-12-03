@@ -51,7 +51,11 @@ pip install -r requirements.txt
 ```
 
 **4. Configurar variables de entorno**
-El sistema buscará las configuraciones en el archivo `settings.py`. Para desarrollo local asegúrese de tener `DEBUG = True`. (Opcional: cree un archivo `.env` si abstrajeron las credenciales).
+En desarrollo local no necesita configurar nada: el proyecto arranca con `DEBUG=True` por defecto. Variables disponibles:
+* `DEBUG`: `True` o `False`. Por defecto es `True` en local y `False` en Render.
+* `SECRET_KEY`: clave secreta de Django. Si no se define, se usa una clave de desarrollo que no debe usarse en producción.
+* `ALLOWED_HOSTS`: hosts permitidos, separados por coma (por defecto `localhost,127.0.0.1`).
+* `DATABASE_URL`: URL de PostgreSQL. Si no se define, se usa SQLite.
 
 **5. Preparar la Base de Datos (SQLite)**
 Ejecute las migraciones para generar las tablas `users`, `menu` y `pedidos`:
@@ -70,11 +74,18 @@ python manage.py cargar_demo
 * `demo_cocina` (Rol Cocina)
 * `demo_admin` (Rol Admin)
 
-**7. Levantar el Servidor**
+**7. Recolectar archivos estáticos**
+En local no es necesario, porque con `DEBUG=True` Django sirve los estáticos directamente. Solo hace falta si fuerza `DEBUG=False`:
+```bash
+python manage.py collectstatic
+```
+
+**8. Levantar el Servidor**
 ```bash
 python manage.py runserver
 ```
 Acceda a la aplicación abriendo un navegador web en `http://localhost:8000`.
+
 
 ## Flujo de Trabajo (Git Flow)
 
