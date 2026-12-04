@@ -143,11 +143,10 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG else 'domipedidos.email_backend.ResendEmailBackend'
+)
 
 # ---------- DomiPedidosX ----------
 AUTH_USER_MODEL = 'users.CustomUser'
