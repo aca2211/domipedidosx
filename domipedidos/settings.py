@@ -145,7 +145,10 @@ STORAGES = {
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': (
+            'django.core.mail.backends.console.EmailBackend'
+            if DEBUG else 'domipedidos.email_backend.ResendEmailBackend'
+        ),
     },
 }
 
@@ -177,7 +180,10 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Remitente de los correos del sistema (HU03). El envío usa MAILERS (consola en desarrollo).
-DEFAULT_FROM_EMAIL = 'DomiPedidosX <no-responder@domipedidosx.local>'
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', 'DomiPedidosX <no-responder@domipedidosx.local>',
+)
 
 # Pruebas independientes de la hora real: las sedes están abiertas salvo que la prueba diga lo contrario (HU47)
 TEST_RUNNER = 'domipedidos.test_runner.RunnerConSedesAbiertas'
