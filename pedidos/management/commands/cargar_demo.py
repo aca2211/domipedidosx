@@ -119,6 +119,10 @@ class Command(BaseCommand):
                  'datos de prueba anteriores) para que el menú quede limpio. No borra nada.',
         )
         parser.add_argument(
+            '--ampliado', action='store_true',
+            help='Carga la demo ampliada aunque DEBUG=False (útil en producción).',
+        )
+        parser.add_argument(
             '--force', action='store_true',
             help='Permite correr el comando con DEBUG=False (no lo uses en producción).',
         )
@@ -129,6 +133,7 @@ class Command(BaseCommand):
                 'cargar_demo crea usuarios con contraseña conocida y solo debe usarse en desarrollo '
                 '(DEBUG=True). Si de verdad lo necesitas, agrega --force.'
             )
+        self.ampliado = settings.DEBUG or options['ampliado']
         with transaction.atomic():
             sedes = self._sedes()
             productos = self._menu(sedes)
@@ -144,14 +149,14 @@ class Command(BaseCommand):
             usuarios = self._usuarios()
             self._direccion(usuarios['demo_cliente'])
             self._pedidos(usuarios, sedes, productos, options['reiniciar_pedidos'])
-            if settings.DEBUG:
+            if self.ampliado:
                 self._pedidos_extra(usuarios, sedes, productos, self._reglas(sedes, productos))
         self._resumen()
 
     # ---------- sedes, categorías y productos ----------
     def _sedes(self):
         sedes = {}
-        filas = SEDES + SEDES_EXTRA if settings.DEBUG else SEDES
+        filas = SEDES + SEDES_EXTRA if self.ampliado else SEDES
         for nombre, direccion, apertura, cierre in filas:
             sede, _ = Sede.objects.get_or_create(
                 name=nombre,
@@ -164,7 +169,7 @@ class Command(BaseCommand):
     def _menu(self, sedes):
         categorias = {
             nombre: Category.objects.get_or_create(name=nombre, defaults={'description': desc})[0]
-            for nombre, desc in (CATEGORIAS + CATEGORIAS_EXTRA if settings.DEBUG else CATEGORIAS)
+            for nombre, desc in (CATEGORIAS + CATEGORIAS_EXTRA if self.ampliado else CATEGORIAS)
         }
         productos = {}
         for categoria, nombre, descripcion, precio, minutos in PRODUCTOS:
@@ -182,7 +187,7 @@ class Command(BaseCommand):
                     defaults={'is_available': (nombre_sede, nombre) not in AGOTADOS},
                 )
         opciones = OPCIONES.copy()
-        if settings.DEBUG:
+        if self.ampliado:
             self._menu_extra(sedes, categorias, productos, opciones)
         self.stdout.write(f'Categorías: {len(categorias)} · Productos: {len(productos)}')
         self._opciones(productos, opciones)
@@ -264,7 +269,7 @@ class Command(BaseCommand):
     # ---------- usuarios ----------
     def _usuarios(self):
         usuarios = {}
-        filas = USUARIOS + USUARIOS_EXTRA if settings.DEBUG else USUARIOS
+        filas = USUARIOS + USUARIOS_EXTRA if self.ampliado else USUARIOS
         for username, rol, nombre, apellido in filas:
             usuario, creado = User.objects.get_or_create(
                 username=username,
@@ -285,7 +290,7 @@ class Command(BaseCommand):
             usuarios[username] = usuario
             if rol == 'operador':
                 self._permisos_operador(usuario)
-        if settings.DEBUG:
+        if self.ampliado:
             for username, usuario in usuarios.items():
                 if usuario.role in ('operador', 'cocina', 'repartidor') and usuario.sede_id is None:
                     sede = 'Sede Norte' if username.endswith('2') else 'Sede Centro'
@@ -493,6 +498,6 @@ class Command(BaseCommand):
     def _resumen(self):
         self.stdout.write(self.style.SUCCESS('\nDatos de demostración listos.'))
         self.stdout.write(f'Contraseña de todos los usuarios demo: {PASSWORD}')
-        filas = USUARIOS + USUARIOS_EXTRA if settings.DEBUG else USUARIOS
+        filas = USUARIOS + USUARIOS_EXTRA if self.ampliado else USUARIOS
         for username, rol, _, _ in filas:
             self.stdout.write(f'  {rol:<9} {username}')
